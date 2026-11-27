@@ -6,6 +6,7 @@ import { Pool } from 'pg';
 import { UserConfig } from '../types/config';
 import { Logger } from '../utils/logger';
 import { ENV } from '../config/env';
+import { keepAlive } from '../utils/background';
 
 interface StoredConfigRecord {
   uuid: string;
@@ -259,7 +260,9 @@ class ConfigStorage {
     const cached = this.cache.get(cleanUuid);
     if (cached) {
       // Several server instances (Vercel) each keep their own copy: a save reaches the others only through the database.
-      // A copy older than 30 s is read again (a short wait at most: the answer is about 25 ms away).
+      // A copy older than 30 s is read again IN THE BACKGROUND: the request in hand uses the copy it has (it used to wait
+      // for the read: ~160 ms in 1 list of 3, because the idle connection had been closed at 30 s, just when this fires).
+      // The next request has the new copy; a save made on another instance reaches this one one request later.
       const last = this.checkedAt.get(cleanUuid);
       if (last === undefined) this.checkedAt.set(cleanUuid, Date.now());
       else if (this.useDatabase && this.pool && Date.now() - last > CONFIG_RECHECK_MS) {
@@ -273,7 +276,7 @@ class ConfigStorage {
             Logger.error('Failed to refresh a configuration from the database', err);
           }
         })();
-        await Promise.race([reread, new Promise<void>(r => setTimeout(r, 250))]);
+        keepAlive(reread);
       }
       return this.cache.get(cleanUuid) ?? cached;
     }
