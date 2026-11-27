@@ -30,10 +30,14 @@ export function sourceSpeeds(configKey: string | undefined): Map<string, Provide
         // A new instance has nothing: the small snapshot that another instance left is read first (one row), so the
         // first list already has statistics; the full computation (150 searches) follows in the background.
         if (!entry) {
+          const t0 = Date.now();
           const snap = await loadSpeedsSnapshot(configKey);
+          Logger.info(`[SPEEDS] snapshot ${snap ? `found (made ${Math.round((Date.now() - snap.at) / 1000)} s ago)` : 'not found'} in ${Date.now() - t0} ms`);
           if (snap && unchanged() && !known.has(configKey)) known.set(configKey, { at: snap.at, speeds: snap.speeds });
         }
+        const t1 = Date.now();
         const speeds = await getProviderSpeeds(configKey);
+        Logger.info(`[SPEEDS] statistics computed in ${Date.now() - t1} ms (${speeds.size} sources)`);
         // (an empty result, with nothing stored to compute from, does not replace statistics another instance left)
         if (unchanged() && (speeds.size > 0 || !known.has(configKey))) {
           known.set(configKey, { at: Date.now(), speeds });
