@@ -236,7 +236,7 @@ export function prepareAligned(token: AlignedToken, query: SubtitleQuery, config
   const hosts = addonHostsOf(config);
   const started = Date.now();
   // A result stored by any instance (same link, same file) is used as it is: nothing to download or compute. The
-  // lookup is capped at 150 ms, so a slow database never holds the subtitle back.
+  // lookup is capped at 400 ms (a new connection alone takes ~160 ms), so a slow database never holds the subtitle back.
   const work = loadAligned(key).then(hit => {
     if (hit) {
       const ms = Date.now() - started;

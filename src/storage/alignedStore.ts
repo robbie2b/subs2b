@@ -34,7 +34,7 @@ export const versionedKey = (key: string, version: number = ALIGN_ENGINE_VERSION
   `e${version}|${crypto.createHash('sha256').update(key).digest('hex').slice(0, 40)}`;
 const TOUCH_EVERY_MS = 60 * 60 * 1000;
 /** the lookup waits at most this long: a slow database must not slow the subtitle down */
-export const READ_CAP_MS = 150;
+export const READ_CAP_MS = 400;
 /** a check of the total size is made after about this many writes (one query over an index-free sum is cheap) */
 const CHECK_EVERY_WRITES = 10;
 
@@ -166,7 +166,7 @@ export function storeAligned(key: string, value: StoredAligned): void {
  */
 const WORK_MARKER_SECONDS = 25;
 /** the claim waits at most this long: a slow database must not hold the subtitle back (then we simply compute) */
-export const CLAIM_CAP_MS = 150;
+export const CLAIM_CAP_MS = 400;
 const markerKey = (key: string): string => `w|${versionedKey(key)}`;
 
 /** true = this instance may do the work (nobody else is at it, or no database); false = another instance is at it */

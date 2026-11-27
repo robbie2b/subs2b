@@ -75,12 +75,12 @@ adaugă o intrare detaliată (ce s-a făcut, ce a ieșit la teste, ce a rămas) 
 - Înregistrarea rămâne deschisă; OpenSubtitles v3 îl oprește utilizatorul din Services; eticheta „PGS” închisă (bug punctual); lista brută în DB (B) sărită.
 - `maxSubtitles` = cel mult N din FIECARE limbă. Debug nu face cereri cât tabul e ascuns.
 
-## Stare (2026-11-18, v1.6.18, ramura `vercel`)
-- Valurile 1–4 din raportul celor 11 agenți: făcute (1.6.0–1.6.15). 1.6.16: măsurare pornire la rece. 1.6.17: `aligned_cache` în `db.json`. 1.6.18: `subsrodirect` șters. Istoric detaliat în `docs/ISTORIC.md`.
-- Măsurat (2026-11-18): liste noi de la 1.5.25: mediană 0,79 s, p90 1,6 s, max 2,2 s, 0 peste 3 s (nu e nevoie de circuit breaker); `aligned_cache`: 88 rezultate, 2,35 MB din 150, 16% din deciziile Subsync citite din el (85 ms față de 519 ms); Subs.ro «waived»: 42% (1.5.25–1.6.7), 3/8 după 1.6.8.
+## Stare (2026-11-27, v1.6.23, ramura `vercel`)
+- Valurile 1–4 din raportul celor 11 agenți: făcute (1.6.0–1.6.15). 1.6.16: măsurare pornire la rece. 1.6.17: `aligned_cache` în `db.json`. 1.6.18: `subsrodirect` șters. **1.6.19–1.6.23 (din datele de pe 27 nov):** statisticile surselor într-un rând mic în DB (`source_speeds`, citit imediat de instanțele noi: `speedsMs` 247 → ~55 ms), profilul recitit în fundal, conexiunea la DB ținută 3 minute (prima interogare după pauză 160 → 23 ms), plafoanele `aligned_cache` 400 ms. Istoric detaliat în `docs/ISTORIC.md`.
+- Măsurat (2026-11-27, pe 33 de liste noi de la 1.6.8; multe sunt ale mele, de test): mediană 0,94 s, p90 2,0 s, 2 liste peste 3 s (o serie fără subtitrări și un film cu scor mic și RegieLive la 4 s, adică nu s-a putut opri devreme); Subs.ro «waived» 12/33 (9 din 12 pe instanțe noi); MCC fără nepotrivire cu scorul de suprapunere (29 de referințe); 1 din 25 de subtitrări pregătite de două ori; 7 din 20 de decizii citite din `aligned_cache`; fără română în listă: 1 din 33.
 
 ## De făcut / de urmărit
-- **După 2–3 zile de date:** pornirea la rece (compară `instance.seq` = 1 cu restul, `preMs`, `speedsMs`, `totalMs` pe `usage.json`; apoi, cu utilizatorul, dacă merită un ping de încălzire din cron-job.org); cât de des e Subs.ro «waived» după 1.6.8; dispariția pregătirilor duble (1.6.14).
+- **După 2–3 zile de date (de la 1.6.23):** `speedsMs` la `instance.seq` = 1 (trebuie să rămână <~100 ms); ponderea Subs.ro «waived» (era 36%, acum ar trebui să scadă); `preMs` pe liste calde (<~10 ms); 0 erori de conexiune în log (dacă apar, `idleTimeoutMillis` înapoi la 30 s în `configStore.ts`). Un ping de încălzire din cron-job.org NU ajută (instanțele sunt mai multe).
 - **După o săptămână:** compară MCC (Debug, lângă scorul fiecărei referințe) cu deciziile; praguri sau vârfuri suplimentare doar cu acordul utilizatorului.
 - **Episodul următor** (NEFĂCUT, câștig mic): doar referințele Subsync ale lui `ep+1`, ~2 s după decizia episodului curent, o dată pe serial pe oră, nu pentru `ep>30`, nu atinge Subs.ro. De decis: la fiecare episod sau mai rar, plafon 1/oră.
 - **La utilizator:** tagurile git (v1.5.11 → v1.6.18) de pe calculator; oprirea OpenSubtitles v3 din Services; schimbarea parolei profilului (UUID-ul a apărut într-un rezultat de comandă, 2026-11-18); opțional, ștergerea tabelului `subsro_cache` din Supabase.
