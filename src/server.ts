@@ -1,4 +1,5 @@
 import { noteRequest } from './utils/coldStart';
+import { sourceSpeeds } from './utils/sourceSpeed';
 import { assertPublicUrl, refuseRedirectToPrivate } from './utils/publicUrl';
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
@@ -524,6 +525,8 @@ export function createServer(): express.Application {
   const handleSubtitles = async (req: Request, res: Response): Promise<void> => {
     const arrivedAt = Date.now();
     const instance = noteRequest();
+    // the statistics of the sources start loading now, while the profile is read (a new instance had none for its first list)
+    if (isUuid(String(req.params.config))) sourceSpeeds(String(req.params.config));
     try {
       const configParam = req.params.config;
       // An address with a UUID that was never saved is not a profile: no search, nothing recorded (anyone could otherwise
