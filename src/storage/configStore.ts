@@ -99,7 +99,11 @@ class ConfigStorage {
             ssl,
             // (few connections per instance on Vercel: many instances share the database's connection limit)
             max: parseInt(process.env.PG_POOL_MAX || '', 10) || (process.env.VERCEL ? 3 : 10),
-            idleTimeoutMillis: 30000,
+            // An idle connection is kept for 3 minutes (it was 30 s): the first query after a longer pause had to open a
+            // new one, +140 ms (measured on Vercel: 160 ms against 23 ms). Not kept longer: many instances share the
+            // database's connection limit. TCP keep-alive stops a quiet connection from being dropped on the way.
+            idleTimeoutMillis: process.env.VERCEL ? 180000 : 30000,
+            keepAlive: true,
             connectionTimeoutMillis: 10000,
             // no query may hang for ever (a lock nobody releases): it fails after 20 s, with the reason in the log
             query_timeout: 20000,
